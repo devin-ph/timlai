@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Keeps real photo data, index data and signing keys out of this public repo.
+# Images, PDFs and data files are allowed only under fixtures/synthetic/,
+# which holds samples made by hand. Signing keys are never allowed.
+set -euo pipefail
+
+synthetic_dir="fixtures/synthetic/"
+max_bytes=$((5 * 1024 * 1024))
+failed=0
+
+block() {
+    printf 'pre-commit: blocked %s (%s)\n' "$1" "$2" >&2
+    failed=1
+}
+
+while IFS= read -r -d '' path; do
+    name=${path##*/}
+    name=${name,,}
+
+    case "$name" in
+        *.jks | *.keystore | *.p12 | *.pfx | *.pem | *.key | *.pk8 | keystore.properties | signing.properties)
+            block "$path" "signing key"
+            continue ;;
+    esac
+
+    size=$(git cat-file -s ":$path")
+    if ((size > max_bytes)); then
+        block "$path" "larger than 5 MB"
+        continue
+    fi
+
+    [[ $path == "$synthetic_dir"* ]] && continue
+
+    case "$name" in
+        *.jpg | *.jpeg | *.png | *.gif | *.webp | *.heic | *.heif | *.avif | *.bmp | *.tif | *.tiff | *.dng | *.mp4 | *.mov | *.pdf)
+            block "$path" "image, video or PDF outside $synthetic_dir"
+            continue ;;
+        *.jsonl | *.ndjson | *.db | *.db-journal | *.db-wal | *.db-shm | *.sqlite | *.sqlite3 | *.npy | *.npz | *.parquet)
+            block "$path" "data file outside $synthetic_dir"
+            continue ;;
+    esac
+
+    mime=$(git cat-file blob ":$path" | file -b --mime-type -)
+    case "$mime" in
+        image/svg+xml) ;;
+        image/* | video/* | application/pdf)
+            block "$path" "$mime content outside $synthetic_dir" ;;
+        application/vnd.sqlite3 | application/x-sqlite3)
+            block "$path" "SQLite database outside $synthetic_dir" ;;
+    esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if ((failed)); then
+    echo "pre-commit: unstage these files (git restore --staged <file>) and keep real data in ~/timlai-data/." >&2
+    exit 1
+fi
