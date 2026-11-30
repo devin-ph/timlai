@@ -8,6 +8,15 @@ sealed interface Source {
     data object Unknown : Source
 }
 
+val Source.key: String
+    get() = when (this) {
+        Source.Camera -> "camera"
+        Source.Screenshot -> "screenshot"
+        is Source.App -> "app:$name"
+        Source.Download -> "download"
+        Source.Unknown -> "unknown"
+    }
+
 private val appFolders = mapOf(
     "zalo" to "Zalo",
     "messenger" to "Messenger",

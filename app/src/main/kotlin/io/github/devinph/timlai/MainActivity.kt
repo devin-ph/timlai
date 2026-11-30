@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,18 +17,22 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -35,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.devinph.timlai.core.Source
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -112,6 +118,9 @@ private fun LibraryScreen() {
             }
             PhotoAccess.Full -> {}
         }
+        if (access != PhotoAccess.None) {
+            item { OcrPanel(device) }
+        }
         groups?.takeIf { it.isNotEmpty() }?.let { groups ->
             item {
                 Text(
@@ -121,6 +130,73 @@ private fun LibraryScreen() {
                 )
             }
             items(groups, key = { it.source.toString() }) { SourceRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun OcrPanel(device: DeviceInfo) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var total by remember { mutableIntStateOf(0) }
+    var done by remember { mutableIntStateOf(0) }
+    var running by remember { mutableStateOf(false) }
+    var summary by remember { mutableStateOf<OcrSummary?>(null) }
+
+    val view = LocalView.current
+    DisposableEffect(running) {
+        view.keepScreenOn = running
+        onDispose { view.keepScreenOn = false }
+    }
+
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            enabled = !running,
+            onClick = {
+                running = true
+                summary = null
+                scope.launch {
+                    try {
+                        val photos = withContext(Dispatchers.IO) {
+                            context.contentResolver.newestPhotos(ocrQuotas, ::ocrGroupOf)
+                        }
+                        total = photos.size
+                        done = 0
+                        summary = runOcr(context, photos, device) { done = it }
+                    } finally {
+                        running = false
+                    }
+                }
+            },
+        ) {
+            Text(
+                stringResource(
+                    R.string.run_ocr,
+                    ocrQuotas.getValue(OcrGroup.Screenshot),
+                    ocrQuotas.getValue(OcrGroup.Saved),
+                    ocrQuotas.getValue(OcrGroup.Camera),
+                )
+            )
+        }
+        if (running && total > 0) {
+            LinearProgressIndicator(progress = { done.toFloat() / total }, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(R.string.ocr_progress, done, total))
+        }
+        summary?.let {
+            Text(
+                stringResource(
+                    R.string.ocr_summary,
+                    it.photos,
+                    it.failed,
+                    it.withoutText,
+                    it.medianOcrMs,
+                    it.p90OcrMs,
+                    it.firstOcrMs,
+                    it.medianDecodeMs,
+                    it.totalSeconds,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

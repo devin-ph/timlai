@@ -10,4 +10,7 @@
     <string name="source_screenshot">Chụp màn hình</string>
     <string name="source_download">Tải về</string>
     <string name="source_unknown">Không xác định</string>
+    <string name="run_ocr">OCR %1$d ảnh chụp màn hình, %2$d ảnh lưu về, %3$d ảnh máy ảnh</string>
+    <string name="ocr_progress">%1$d/%2$d</string>
+    <string name="ocr_summary">%1$d ảnh, %2$d lỗi, %3$d không có chữ\nOCR: trung vị %4$d ms, p90 %5$d ms, ảnh đầu %6$d ms\nGiải mã: trung vị %7$d ms\nTổng %8$d giây</string>
 </resources>

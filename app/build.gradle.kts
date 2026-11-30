@@ -44,6 +44,11 @@ android {
         ndk {
             abiFilters += "arm64-v8a"
         }
+        buildConfigField(
+            "String",
+            "MLKIT_TEXT_RECOGNITION",
+            "\"${libs.versions.mlkit.text.recognition.get()}\"",
+        )
     }
 
     buildTypes {
@@ -55,6 +60,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -80,4 +86,5 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.mlkit.text.recognition)
 }
