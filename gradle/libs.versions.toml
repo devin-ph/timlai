@@ -4,6 +4,7 @@ kotlin = "2.4.21"
 junit = "6.1.3"
 compose-bom = "2026.11.01"
 activity-compose = "1.13.0"
+lifecycle = "2.10.0"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -12,6 +13,7 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

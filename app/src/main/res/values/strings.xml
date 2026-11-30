@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">TìmLại</string>
+    <string name="device_summary">%1$s · Android %2$s (API %3$d) · RAM %4$.1f GB</string>
+    <string name="photo_permission_reason">TìmLại cần quyền đọc ảnh để tìm lại ảnh trong máy bạn.</string>
+    <string name="allow_photos">Cho phép đọc ảnh</string>
+    <string name="partial_photo_access">TìmLại chỉ đọc được những ảnh bạn đã chọn, ảnh mới chụp sẽ không tìm được.</string>
+    <string name="allow_all_photos">Cho phép tất cả ảnh</string>
+    <string name="photo_total">%1$d ảnh</string>
+    <string name="source_camera">Máy ảnh</string>
+    <string name="source_screenshot">Chụp màn hình</string>
+    <string name="source_download">Tải về</string>
+    <string name="source_unknown">Không xác định</string>
 </resources>
