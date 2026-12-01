@@ -46,6 +46,14 @@ _Avoid_: ngày chụp, ngày tạo, ngày lưu
 Các ngày giờ được ghi bên trong Ảnh, như ngày giao dịch trên biên lai hay ngày thi trên lịch thi. Một Ảnh có thể không có, có một hoặc có nhiều Thời điểm nội dung, nằm trước hoặc sau Thời điểm chụp.
 _Avoid_: ngày trong ảnh, ngày ghi trên ảnh
 
+**Cụm thời gian** (time expression):
+Phần của Câu hỏi tìm lại nói về thời gian, như "tuần trước", "Tết năm ngoái" hay "20/11".
+_Avoid_: mốc thời gian, biểu thức thời gian
+
+**Lúc hỏi** (query time):
+Lúc Câu hỏi tìm lại được gõ. Cụm thời gian tương đối như "hôm qua" được hiểu theo Lúc hỏi.
+_Avoid_: thời điểm hỏi (chữ "Thời điểm" dành cho Thời điểm chụp và Thời điểm nội dung), now
+
 ### Câu hỏi
 
 **Câu hỏi tìm lại** (known-item query):

@@ -1,0 +1,338 @@
+# Expected parses of time expressions in search queries.
+#
+# Tab-separated: query, windows, rest, and optionally flags and note.
+# "@asked_at <local datetime>" sets the query time for the lines below it.
+#
+# windows: "-" for none, otherwise windows separated by " ; ", each "<core> <ramp> [target]".
+#   core: "<start>..<end>", or a single date for that whole day. A date as start means 00:00
+#     of that day, a date as end means the end of that day. "*" is unbounded. Local time.
+#   ramp: the score is 1 inside the core and falls linearly to 0 over this distance:
+#     "±1d", "±2h", or "-14d+0" for before and after separately.
+#   target: "capture" or "content". Without it the window matches either time.
+# rest: what is left for keyword search, "-" if nothing.
+# flags: "accent" when removing diacritics changes the meaning, so the unaccented twin is skipped.
+
+# Tuesday
+@asked_at 2026-12-01T10:00
+tôi qua nhà bạn lấy đồ	-	tôi qua nhà bạn lấy đồ	accent	unaccented, it reads as tối qua
+ảnh Mai gửi	-	ảnh Mai gửi		mai counts only after ngày, sáng, tối…
+lịch học mai	-	lịch học mai		known miss
+mai vàng	-	mai vàng
+thu tiền điện	-	thu tiền điện
+năm người đi ăn	-	năm người đi ăn
+qua đường	-	qua đường
+quá hạn nộp học phí	-	quá hạn nộp học phí
+slide tối ưu hóa	-	slide tối ưu hóa		a part of day needs a day
+lịch học buổi sáng	-	lịch học buổi sáng
+lúc 3 giờ chiều	-	lúc 3 giờ chiều		clock times stay keywords
+mã giảm giá 2025	-	mã giảm giá 2025		a bare year may be an amount or a code
+tỉ số 8/13	-	tỉ số 8/13		not a valid date
+chỉ số 20.11	-	chỉ số 20.11		dots make a date only with a year
+hướng dẫn tết tóc	-	hướng dẫn tết tóc		braiding, not Tết
+năm mới	-	năm mới		either new year
+Trung thu	-	Trung thu		lunar dates other than Tết are out of scope
+mùa thu	-	mùa thu
+quý 3	-	quý 3
+tuân trước	-	tuân trước	accent	a wrong tone mark is not forgiven
+
+hôm nay	2026-12-01 ±1d	-
+bữa nay	2026-12-01 ±1d	-
+hnay	2026-12-01 ±1d	-
+hôm qua	2026-11-30 ±1d	-
+ngày hôm qua	2026-11-30 ±1d	-
+bữa qua	2026-11-30 ±1d	-
+hqua	2026-11-30 ±1d	-
+hum qua	2026-11-30 ±1d	-
+ảnh hôm qua	2026-11-30 ±1d	ảnh
+Hôm Qua	2026-11-30 ±1d	-
+hôm kia	2026-11-29 ±1d	-
+hom kia	2026-11-29 ±1d	-		unaccented kia is kia, not kìa
+hôm kìa	2026-11-28 ±1d	-	accent
+ngày mai	2026-12-02 ±1d content	-
+lịch họp ngày mai	2026-12-02 ±1d content	lịch họp
+ngày kia	2026-12-03 ±1d content	-
+ngày mốt	2026-12-03 ±1d content	-
+hôm trước	2026-11-26..2026-11-29 ±2.5d	-		the other day, not yesterday
+hôm nọ	2026-11-26..2026-11-29 ±2.5d	-
+bữa hổm	2026-11-26..2026-11-29 ±2.5d	-
+hồi bữa	2026-11-26..2026-11-29 ±2.5d	-
+mấy hôm trước	2026-11-26..2026-11-29 ±2.5d	-
+vài hôm trước	2026-11-26..2026-11-29 ±2.5d	-
+mấy bữa trước	2026-11-26..2026-11-29 ±2.5d	-
+
+1 ngày trước	2026-11-30 ±1d	-
+3 hôm trước	2026-11-28 ±1.5d	-
+3 ngày trước	2026-11-28 ±1.5d	-
+ba hôm trước	2026-11-28 ±1.5d	-
+cách đây 3 ngày	2026-11-28 ±1.5d	-
+10 ngày trước	2026-11-21 ±5d	-
+1 tuần trước	2026-11-23..2026-11-29 ±3d	-
+2 tuần trước	2026-11-16..2026-11-22 ±3d	-
+hai tuần trước	2026-11-16..2026-11-22 ±3d	-
+3 tuần trước	2026-11-09..2026-11-15 ±4.5d	-
+cách đây 1 tháng	2026-11-01..2026-11-30 ±7d	-
+3 tháng trước	2026-09-01..2026-09-30 ±10.5d	-
+6 tháng trước	2026-06-01..2026-06-30 ±21d	-
+2 năm trước	2024-01-01..2024-12-31 ±30d	-
+3 ngày nữa	2026-12-04 ±1.5d content	-
+2 tuần nữa	2026-12-14..2026-12-20 ±3d content	-
+1 tháng nữa	2027-01-01..2027-01-31 ±7d content	-
+tuần trước nữa	2026-11-16..2026-11-22 ±3d	-
+tháng trước nữa	2026-10-01..2026-10-31 ±7d	-
+tuần sau nữa	2026-12-14..2026-12-20 ±3d content	-
+năm kia	2024-01-01..2024-12-31 ±30d	-
+mấy tuần trước	2026-10-26..2026-11-22 ±7.5d	-
+vài tháng trước	2026-07-01..2026-10-31 ±17.5d	-
+mấy năm trước	2021-01-01..2024-12-31 ±75d	-
+
+dạo này	2026-11-24..2026-12-01T10:00 -7d+0	-
+gần đây	2026-11-24..2026-12-01T10:00 -7d+0	-
+mới đây	2026-11-24..2026-12-01T10:00 -7d+0	-
+mấy hôm nay	2026-11-24..2026-12-01T10:00 -7d+0	-
+mấy bữa nay	2026-11-24..2026-12-01T10:00 -7d+0	-
+hồi nãy	2026-12-01T04:00..2026-12-01T10:00 -6h+0	-
+lúc nãy	2026-12-01T04:00..2026-12-01T10:00 -6h+0	-
+vừa nãy	2026-12-01T04:00..2026-12-01T10:00 -6h+0	-
+luc nay	2026-12-01T04:00..2026-12-01T10:00 -6h+0	-		unaccented nay after lúc is nãy
+3 ngày qua	2026-11-28..2026-12-01T10:00 -1d+0	-
+7 ngày gần đây	2026-11-24..2026-12-01T10:00 -1d+0	-
+1 tuần qua	2026-11-24..2026-12-01T10:00 -3d+0	-		the last 7 days; tuần qua alone is last calendar week
+2 tuần qua	2026-11-17..2026-12-01T10:00 -3d+0	-
+trong 3 tháng qua	2026-09-01..2026-12-01T10:00 -7d+0	-
+lâu rồi	*..2026-08-31 -0+60d	-
+lâu lắm rồi	*..2026-08-31 -0+60d	-
+hồi xưa	*..2026-08-31 -0+60d	-
+ngày xưa	*..2026-08-31 -0+60d	-
+
+tuần này	2026-11-30..2026-12-06 ±3d	-
+tuần trước	2026-11-23..2026-11-29 ±3d	-
+tuần rồi	2026-11-23..2026-11-29 ±3d	-
+tuần vừa rồi	2026-11-23..2026-11-29 ±3d	-
+tuần qua	2026-11-23..2026-11-29 ±3d	-
+tuần trc	2026-11-23..2026-11-29 ±3d	-
+tuan truoc	2026-11-23..2026-11-29 ±3d	-
+tuần truoc	2026-11-23..2026-11-29 ±3d	-
+Tuần Trước	2026-11-23..2026-11-29 ±3d	-
+tuần sau	2026-12-07..2026-12-13 ±3d content	-
+tuần tới	2026-12-07..2026-12-13 ±3d content	-
+tuan toi	2026-12-07..2026-12-13 ±3d content	-
+tháng này	2026-12-01..2026-12-31 ±7d	-
+tháng trước	2026-11-01..2026-11-30 ±7d	-
+tháng rồi	2026-11-01..2026-11-30 ±7d	-
+thg trước	2026-11-01..2026-11-30 ±7d	-
+tháng sau	2027-01-01..2027-01-31 ±7d content	-
+năm nay	2026-01-01..2026-12-31 ±30d	-
+năm ngoái	2025-01-01..2025-12-31 ±30d	-
+năm trước	2025-01-01..2025-12-31 ±30d	-
+năm rồi	2025-01-01..2025-12-31 ±30d	-
+nam ngoai	2025-01-01..2025-12-31 ±30d	-
+năm sau	2027-01-01..2027-12-31 ±30d content	-
+năm tới	2027-01-01..2027-12-31 ±30d content	-
+
+thứ 6	2026-11-27 ±1d ; 2026-12-04 ±1d content	-
+thứ sáu	2026-11-27 ±1d ; 2026-12-04 ±1d content	-
+thu 6	2026-11-27 ±1d ; 2026-12-04 ±1d content	-
+thu sau	2026-11-27 ±1d ; 2026-12-04 ±1d content	-		thứ sáu, not thu + sau
+t6	2026-11-27 ±1d ; 2026-12-04 ±1d content	-
+hôm thứ 6	2026-11-27 ±1d ; 2026-12-04 ±1d content	-
+thứ hai	2026-11-30 ±1d ; 2026-12-07 ±1d content	-
+thứ 3	2026-12-01 ±1d ; 2026-11-24 ±1d	-		today is Tuesday
+thứ ba	2026-12-01 ±1d ; 2026-11-24 ±1d	-
+thứ tư	2026-11-25 ±1d ; 2026-12-02 ±1d content	-
+thứ 7	2026-11-28 ±1d ; 2026-12-05 ±1d content	-
+thứ bảy	2026-11-28 ±1d ; 2026-12-05 ±1d content	-
+thứ bẩy	2026-11-28 ±1d ; 2026-12-05 ±1d content	-
+chủ nhật	2026-11-29 ±1d ; 2026-12-06 ±1d content	-
+chúa nhật	2026-11-29 ±1d ; 2026-12-06 ±1d content	-
+cn	2026-11-29 ±1d ; 2026-12-06 ±1d content	-
+thứ 6 tuần trước	2026-11-27 ±1d	-
+thứ hai tuần trước	2026-11-23 ±1d	-
+chủ nhật tuần trước	2026-11-29 ±1d	-
+t2 tuần trc	2026-11-23 ±1d	-
+thứ 2 tuần này	2026-11-30 ±1d	-
+thứ 6 tuần này	2026-12-04 ±1d content	-
+thứ 6 tuần sau	2026-12-11 ±1d content	-
+thu 7 tuan sau	2026-12-12 ±1d content	-
+thứ 6 vừa rồi	2026-11-27 ±1d	-
+thứ 6 tới	2026-12-04 ±1d content	-
+
+cuối tuần	2026-11-28..2026-11-29 ±1d ; 2026-12-05..2026-12-06 ±1d content	-
+cuối tuần trước	2026-11-28..2026-11-29 ±1d	-
+cuoi tuan truoc	2026-11-28..2026-11-29 ±1d	-
+cuối tuần này	2026-12-05..2026-12-06 ±1d content	-
+đầu tuần	2026-11-30..2026-12-01 ±1d ; 2026-11-23..2026-11-24 ±1d	-
+giữa tuần trước	2026-11-25..2026-11-26 ±1d	-
+đầu tháng	2026-12-01..2026-12-10 ±5d ; 2026-11-01..2026-11-10 ±5d	-
+cuối tháng	2026-11-21..2026-11-30 ±5d ; 2026-12-21..2026-12-31 ±5d content	-
+giữa tháng trước	2026-11-11..2026-11-20 ±5d	-
+cuối tháng trước	2026-11-21..2026-11-30 ±5d	-
+đầu tháng sau	2027-01-01..2027-01-10 ±5d content	-
+đầu năm	2026-01-01..2026-03-31 ±30d ; 2027-01-01..2027-03-31 ±30d content	-
+đầu năm nay	2026-01-01..2026-03-31 ±30d	-
+giữa năm nay	2026-05-01..2026-08-31 ±30d	-
+cuối năm	2026-10-01..2026-12-31 ±30d ; 2025-10-01..2025-12-31 ±30d	-
+cuối năm ngoái	2025-10-01..2025-12-31 ±30d	-
+
+20/11	2026-11-20 ±1d ; 2027-11-20 ±1d content	20/11
+20-11	2026-11-20 ±1d ; 2027-11-20 ±1d content	20-11
+ngày 20/11	2026-11-20 ±1d ; 2027-11-20 ±1d content	20/11
+hôm 20/11	2026-11-20 ±1d ; 2027-11-20 ±1d content	20/11
+thiệp 20/11	2026-11-20 ±1d ; 2027-11-20 ±1d content	thiệp 20/11
+ngày 20 tháng 11	2026-11-20 ±1d ; 2027-11-20 ±1d content	20 tháng 11
+15/12	2025-12-15 ±1d ; 2026-12-15 ±1d content	15/12		15/12 this year has not started
+20/11/2025	2025-11-20 ±1d	20/11/2025
+20/11/25	2025-11-20 ±1d	20/11/25
+20.11.2025	2025-11-20 ±1d	20.11.2025
+ngày 20 tháng 11 năm 2025	2025-11-20 ±1d	20 tháng 11 năm 2025
+20/11 năm ngoái	2025-11-20 ±1d	20/11
+ngày 15	2026-11-15 ±1d ; 2026-12-15 ±1d content	15
+ngày 1	2026-12-01 ±1d ; 2026-11-01 ±1d	1
+tháng 10	2026-10-01..2026-10-31 ±7d ; 2027-10-01..2027-10-31 ±7d content	tháng 10
+tháng mười	2026-10-01..2026-10-31 ±7d ; 2027-10-01..2027-10-31 ±7d content	tháng mười
+thg 10	2026-10-01..2026-10-31 ±7d ; 2027-10-01..2027-10-31 ±7d content	thg 10
+lịch thi tháng 1	2026-01-01..2026-01-31 ±7d ; 2027-01-01..2027-01-31 ±7d content	lịch thi tháng 1
+tháng 12	2026-12-01..2026-12-31 ±7d ; 2025-12-01..2025-12-31 ±7d	tháng 12
+tháng mười hai	2026-12-01..2026-12-31 ±7d ; 2025-12-01..2025-12-31 ±7d	tháng mười hai
+tháng mười một	2026-11-01..2026-11-30 ±7d ; 2027-11-01..2027-11-30 ±7d content	tháng mười một
+tháng năm	2026-05-01..2026-05-31 ±7d ; 2027-05-01..2027-05-31 ±7d content	tháng năm		May
+tháng tư	2026-04-01..2026-04-30 ±7d ; 2027-04-01..2027-04-30 ±7d content	tháng tư
+tháng 10 năm 2025	2025-10-01..2025-10-31 ±7d	tháng 10 năm 2025
+tháng 10 2025	2025-10-01..2025-10-31 ±7d	tháng 10 2025
+10/2025	2025-10-01..2025-10-31 ±7d	10/2025
+tháng 10 năm ngoái	2025-10-01..2025-10-31 ±7d	tháng 10
+năm 2025	2025-01-01..2025-12-31 ±30d	năm 2025
+điểm 8/10 môn toán	2026-10-08 ±1d ; 2027-10-08 ±1d content	điểm 8/10 môn toán		known false positive, harmless because the text stays a keyword
+
+tối qua	2026-11-30T18:00..2026-11-30T23:00 ±2h	-
+tối hôm qua	2026-11-30T18:00..2026-11-30T23:00 ±2h	-
+toi qua	2026-11-30T18:00..2026-11-30T23:00 ±2h	-
+đêm qua	2026-11-30T22:00..2026-12-01T05:00 ±2h	-
+khuya hôm qua	2026-11-30T23:00..2026-12-01T04:00 ±2h	-
+sáng nay	2026-12-01T05:00..2026-12-01T11:00 ±2h	-
+trưa nay	2026-12-01T11:00..2026-12-01T13:00 ±2h content	-		starts after the query time
+tối nay	2026-12-01T18:00..2026-12-01T23:00 ±2h content	-
+toi nay	2026-12-01T18:00..2026-12-01T23:00 ±2h content	-
+sáng mai	2026-12-02T05:00..2026-12-02T11:00 ±2h content	-
+họp 9h sáng mai	2026-12-02T05:00..2026-12-02T11:00 ±2h content	họp 9h
+sáng thứ 7	2026-11-28T05:00..2026-11-28T11:00 ±2h ; 2026-12-05T05:00..2026-12-05T11:00 ±2h content	-
+tối thứ 7 tuần trước	2026-11-28T18:00..2026-11-28T23:00 ±2h	-
+chiều thứ 6 tuần trước	2026-11-27T13:00..2026-11-27T18:00 ±2h	-
+chiều 20/11	2026-11-20T13:00..2026-11-20T18:00 ±2h ; 2027-11-20T13:00..2027-11-20T18:00 ±2h content	20/11
+
+Tết	2026-02-10..2026-02-24 ±7d ; 2027-01-30..2027-02-13 ±7d content	Tết		mùng 1: 17/02/2026, 06/02/2027
+tet	2026-02-10..2026-02-24 ±7d ; 2027-01-30..2027-02-13 ±7d content	tet
+vé tàu Tết	2026-02-10..2026-02-24 ±7d ; 2027-01-30..2027-02-13 ±7d content	vé tàu Tết
+dạo Tết	2026-02-10..2026-02-24 ±7d ; 2027-01-30..2027-02-13 ±7d content	Tết
+hồi Tết	2026-02-10..2026-02-24 ±7d ; 2027-01-30..2027-02-13 ±7d content	Tết
+Tết năm nay	2026-02-10..2026-02-24 ±7d	Tết
+Tết năm ngoái	2025-01-22..2025-02-05 ±7d	Tết		mùng 1: 29/01/2025
+tet nam ngoai	2025-01-22..2025-02-05 ±7d	tet
+Tết 2025	2025-01-22..2025-02-05 ±7d	Tết 2025
+Tết năm sau	2027-01-30..2027-02-13 ±7d content	Tết
+trước Tết	2026-01-27..2026-02-09 -14d+0 ; 2027-01-16..2027-01-29 -14d+0 content	Tết
+sau Tết	2026-02-25..2026-03-10 -0+14d ; 2027-02-14..2027-02-27 -0+14d content	Tết
+ra Tết	2026-02-25..2026-03-10 -0+14d ; 2027-02-14..2027-02-27 -0+14d content	Tết
+mùng 2 Tết	2026-02-18 ±1d ; 2027-02-07 ±1d content	mùng 2 Tết
+mồng 2 Tết	2026-02-18 ±1d ; 2027-02-07 ±1d content	mồng 2 Tết
+tháng Giêng	2026-02-17..2026-03-18 ±7d ; 2027-02-06..2027-03-07 ±7d content	tháng Giêng
+tháng Chạp	2026-01-18..2026-02-16 ±7d ; 2027-01-07..2027-02-05 ±7d content	tháng Chạp
+Tết dương	2026-01-01 ±1d ; 2027-01-01 ±1d content	Tết dương
+Tết tây	2026-01-01 ±1d ; 2027-01-01 ±1d content	Tết tây
+Valentine	2026-02-14 ±1d ; 2027-02-14 ±1d content	Valentine
+8/3	2026-03-08 ±1d ; 2027-03-08 ±1d content	8/3
+lễ 30/4	2026-04-30..2026-05-01 ±1d ; 2027-04-30..2027-05-01 ±1d content	lễ 30/4
+quốc khánh	2026-09-02 ±1d ; 2027-09-02 ±1d content	quốc khánh
+ngày nhà giáo	2026-11-20 ±1d ; 2027-11-20 ±1d content	ngày nhà giáo
+Noel	2025-12-24..2025-12-25 ±1d ; 2026-12-24..2026-12-25 ±1d content	Noel
+Giáng sinh	2025-12-24..2025-12-25 ±1d ; 2026-12-24..2026-12-25 ±1d content	Giáng sinh
+hè	2026-06-01..2026-08-31 ±15d ; 2027-06-01..2027-08-31 ±15d content	hè	accent	unaccented he needs mùa, nghỉ, dịp or a year
+nghi he	2026-06-01..2026-08-31 ±15d ; 2027-06-01..2027-08-31 ±15d content	nghi he
+mùa hè năm ngoái	2025-06-01..2025-08-31 ±15d	mùa hè
+
+từ 10/11 đến 20/11	2026-11-10..2026-11-20 ±1d ; 2027-11-10..2027-11-20 ±1d content	10/11 20/11
+từ thứ 2 đến thứ 4 tuần trước	2026-11-23..2026-11-25 ±1d	-
+từ tháng 9 đến tháng 11	2026-09-01..2026-11-30 ±7d ; 2027-09-01..2027-11-30 ±7d content	tháng 9 tháng 11
+trước 20/11	2026-11-06..2026-11-19 -14d+0 ; 2027-11-06..2027-11-19 -14d+0 content	20/11
+sau 20/11	2026-11-21..2026-12-04 -0+14d ; 2025-11-21..2025-12-04 -0+14d	20/11		the 2026 window contains the query time
+hôm qua hoặc hôm kia	2026-11-30 ±1d ; 2026-11-29 ±1d	hoặc
+tháng 10 hay tháng 11	2026-10-01..2026-10-31 ±7d ; 2027-10-01..2027-10-31 ±7d content ; 2026-11-01..2026-11-30 ±7d ; 2027-11-01..2027-11-30 ±7d content	tháng 10 hay tháng 11
+cuối tháng 10	2026-10-21..2026-10-31 ±5d ; 2027-10-21..2027-10-31 ±5d content	tháng 10
+đầu tháng 11	2026-11-01..2026-11-10 ±5d ; 2027-11-01..2027-11-10 ±5d content	tháng 11
+hồi tháng 10	2026-10-01..2026-10-31 ±7d ; 2027-10-01..2027-10-31 ±7d content	tháng 10
+dạo tháng 10 năm ngoái	2025-10-01..2025-10-31 ±7d	tháng 10
+khoảng tháng 10	2026-10-01..2026-10-31 ±14d ; 2027-10-01..2027-10-31 ±14d content	tháng 10
+tầm tuần trước	2026-11-23..2026-11-29 ±6d	-
+cỡ 3 tháng trước	2026-09-01..2026-09-30 ±21d	-
+
+chụp hôm qua	2026-11-30 ±1d capture	-
+ảnh lưu hôm qua	2026-11-30 ±1d capture	ảnh
+chụp màn hình hôm qua	2026-11-30 ±1d capture	-		the Source parser still sees chụp màn hình
+cap màn hình tối qua	2026-11-30T18:00..2026-11-30T23:00 ±2h capture	-
+tải về tuần trước	2026-11-23..2026-11-29 ±3d capture	-
+lịch thi chụp tuần trước	2026-11-23..2026-11-29 ±3d capture	lịch thi
+ảnh chụp lịch thi tuần trước	2026-11-23..2026-11-29 ±3d	ảnh chụp lịch thi		chụp is not right before the time expression
+biên lai chụp vào hôm thứ 6	2026-11-27 ±1d capture	biên lai		a capture time is never in the future
+chụp ngày 20/11	2026-11-20 ±1d capture	20/11
+tin nhắn gửi hôm qua	2026-11-30 ±1d	tin nhắn gửi
+
+# Sunday
+@asked_at 2026-11-29T15:00
+cuối tuần	2026-11-28..2026-11-29 ±1d ; 2026-11-21..2026-11-22 ±1d	-
+cuối tuần trước	2026-11-21..2026-11-22 ±1d	-
+tuần trước	2026-11-16..2026-11-22 ±3d	-
+chủ nhật	2026-11-29 ±1d ; 2026-11-22 ±1d	-
+thứ 6	2026-11-27 ±1d ; 2026-12-04 ±1d content	-
+
+# Monday
+@asked_at 2026-11-30T09:00
+tuần trước	2026-11-23..2026-11-29 ±3d	-
+cuối tuần	2026-11-28..2026-11-29 ±1d ; 2026-12-05..2026-12-06 ±1d content	-
+cuối tuần trước	2026-11-28..2026-11-29 ±1d	-		the weekend that just ended
+thứ 2	2026-11-30 ±1d ; 2026-11-23 ±1d	-
+hôm kia	2026-11-28 ±1d	-
+
+# Saturday
+@asked_at 2026-12-05T10:00
+thứ 6 vừa rồi	2026-12-04 ±1d	-
+thứ 6 tuần trước	2026-11-27 ±1d	-
+thứ 6	2026-12-04 ±1d ; 2026-12-11 ±1d content	-
+cuối tuần này	2026-12-05..2026-12-06 ±1d	-
+
+# Friday
+@asked_at 2026-12-25T20:00
+Noel	2026-12-24..2026-12-25 ±1d ; 2025-12-24..2025-12-25 ±1d	Noel
+tối nay	2026-12-25T18:00..2026-12-25T23:00 ±2h	-
+tháng 12	2026-12-01..2026-12-31 ±7d ; 2025-12-01..2025-12-31 ±7d	tháng 12
+
+# Wednesday, just after midnight
+@asked_at 2026-12-02T00:30
+hôm qua	2026-12-01 ±1d	-
+đêm qua	2026-12-01T22:00..2026-12-02T05:00 ±2h	-
+tối nay	2026-12-02T18:00..2026-12-02T23:00 ±2h content	-		known limit: the evening that just ended is not covered
+
+# Tuesday
+@asked_at 2027-01-05T10:00
+tuần trước	2026-12-28..2027-01-03 ±3d	-
+tháng trước	2026-12-01..2026-12-31 ±7d	-
+năm ngoái	2026-01-01..2026-12-31 ±30d	-
+tháng 12	2026-12-01..2026-12-31 ±7d ; 2027-12-01..2027-12-31 ±7d content	tháng 12
+đầu năm	2027-01-01..2027-03-31 ±30d ; 2026-01-01..2026-03-31 ±30d	-
+cuối năm	2026-10-01..2026-12-31 ±30d ; 2027-10-01..2027-12-31 ±30d content	-
+Tết	2026-02-10..2026-02-24 ±7d ; 2027-01-30..2027-02-13 ±7d content	Tết
+
+# Wednesday, during Tết 2027
+@asked_at 2027-02-10T10:00
+Tết	2027-01-30..2027-02-13 ±7d ; 2026-02-10..2026-02-24 ±7d	Tết
+Tết năm ngoái	2026-02-10..2026-02-24 ±7d	Tết
+mùng 2 Tết	2027-02-07 ±1d ; 2028-01-27 ±1d content	mùng 2 Tết		mùng 1 Tết 2028: 26/01/2028
+trước Tết	2027-01-16..2027-01-29 -14d+0 ; 2028-01-05..2028-01-18 -14d+0 content	Tết
+sau Tết	2026-02-25..2026-03-10 -0+14d ; 2027-02-14..2027-02-27 -0+14d content	Tết		known oddity: the 2026 window is rarely meant
+
+# Sunday
+@asked_at 2026-05-31T10:00
+3 tháng trước	2026-02-01..2026-02-28 ±10.5d	-		31/05 minus 3 months falls in February
+1 tháng trước	2026-04-01..2026-04-30 ±7d	-
+
+# Sunday
+@asked_at 2026-03-01T10:00
+cuối tháng trước	2026-02-21..2026-02-28 ±5d	-
