@@ -6,7 +6,7 @@ The product is the Android app; the laptop is only a development machine. Evalua
 
 - OCR runs only on the phone (ML Kit is Android-only); its output is exported to the laptop over USB.
 - The laptop computes embeddings with the same quantized ONNX files the app ships, and image resizing happens inside the core, so both sides feed models identical tensors.
-- A parity test checks that phone and laptop return the same results for the same queries. Reported numbers are always measured on the phone, on a release build.
+- A parity test checks that phone and laptop return the same results for the same queries. Quality numbers are computed on the laptop and confirmed on the phone; latency is measured on the phone, on a release-configured build (ADR 0006).
 
 ## Considered options
 

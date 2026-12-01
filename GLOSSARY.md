@@ -56,6 +56,10 @@ _Avoid_: truy vấn, query, câu tìm kiếm
 Câu mà đáp án là cả một nhóm Ảnh, như "ảnh hôm đi chơi 20/11" hay "ảnh biển".
 _Avoid_: câu hỏi khám phá
 
+**Lần tìm** (search session):
+Một lượt tìm từ lúc người dùng chạm vào ô tìm tới lúc rời màn tìm hoặc xóa trắng ô. Trong một Lần tìm, người dùng có thể gõ lại câu hỏi nhiều lần.
+_Avoid_: phiên tìm, session, lượt truy vấn
+
 ### Đánh giá
 
 **Đáp án** (target):
@@ -69,3 +73,7 @@ _Avoid_: câu hỏi tự nhiên
 **Câu hỏi dựng** (constructed query):
 Câu hỏi tìm lại được viết ra khi đã nhìn thấy Đáp án, do người hoặc do model viết.
 _Avoid_: câu hỏi tổng hợp (từ này dành cho câu hỏi cộng, đếm), synthetic query
+
+**Ảnh nhiễu** (distractor):
+Ảnh không thuộc kho của người dùng, được thêm vào khi đo để việc tìm khó như trên một kho lớn. Ảnh nhiễu được đánh chỉ mục như Ảnh nhưng không bao giờ là Đáp án.
+_Avoid_: ảnh giả, ảnh độn, distractor
